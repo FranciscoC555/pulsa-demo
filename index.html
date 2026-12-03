@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulsa — Tus agentes hacen el trabajo en simple</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #0A0A0A;
+      color: #F5F5F5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+
+    /* BARRA SUPERIOR CON BOTÓN ÚNICO DE AYUDA */
+    .top-nav {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .btn-ayuda-top {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: #161616;
+      color: #FFFFFF;
+      border: 2px solid #3A3A3A;
+      border-radius: 999px;
+      padding: 12px 22px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ayuda-top:hover {
+      border-color: #FFFFFF;
+      background-color: #222222;
+    }
+
+    .icono-interrogacion {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: #2E7D32;
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    /* VISTA INICIO ESTILO GOOGLE */
+    .pantalla-buscador {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px 24px 64px;
+      width: 100%;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .etiqueta-bienvenida {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      color: #A5D6A7;
+      background-color: #132616;
+      border: 1px solid #244D29;
+      padding: 6px 16px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .logo-gigante {
+      font-size: 5.6rem;
+      font-weight: 800;
+      letter-spacing: -2.5px;
+      color: #FFFFFF;
+      line-height: 1;
+      margin-bottom: 14px;
+      user-select: none;
+    }
+
+    .logo-punto {
+      color: #4CAF50;
+    }
+
+    .bajada-buscador {
+      font-size: 1.45rem;
+      color: #BDBDBD;
+      margin-bottom: 36px;
+      text-align: center;
+      max-width: 660px;
+    }
+
+    .caja-busqueda {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      background-color: #161616;
+      border: 2px solid #454545;
+      border-radius: 999px;
+      padding: 10px 16px 10px 26px;
+      margin-bottom: 28px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .caja-busqueda:focus-within {
+      border-color: #FFFFFF;
+      background-color: #1E1E1E;
+    }
+
+    .icono-lupa {
+      color: #8E8E8E;
+      font-size: 1.5rem;
+      margin-right: 12px;
+      user-select: none;
+    }
+
+    .caja-busqueda input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #FFFFFF;
+      font-size: 1.4rem;
+      padding: 16px 6px;
+      outline: none;
+    }
+
+    .caja-busqueda input::placeholder {
+      color: #7A7A7A;
+    }
+
+    .btn-limpiar {
+      background: transparent;
+      border: none;
+      color: #888888;
+      font-size: 1.4rem;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+
+    .btn-limpiar:hover {
+      color: #FFFFFF;
+    }
+
+    .btn-buscar {
+      background-color: #FFFFFF;
+      color: #0A0A0A;
+      border: 2px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 18px 52px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-width: 240px;
+      margin-bottom: 44px;
+    }
+
+    .btn-buscar:hover {
+      background-color: #E5E5E5;
+    }
+
+    .zona-ejemplos {
+      width: 100%;
+      border-top: 1px solid #1F1F1F;
+      padding-top: 28px;
+    }
+
+    .titulo-ejemplos {
+      font-size: 1.1rem;
+      color: #8E8E8E;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .grid-ejemplos {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .grid-ejemplos {
+        grid-template-columns: 1fr;
+      }
+      .logo-gigante {
+        font-size: 4.2rem;
+      }
+    }
+
+    .card-ejemplo {
+      background-color: #131313;
+      border: 1px solid #2B2B2B;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: left;
+      cursor: pointer;
+      color: #F5F5F5;
+    }
+
+    .card-ejemplo:hover {
+      border-color: #FFFFFF;
+      background-color: #1B1B1B;
+    }
+
+    .card-ejemplo-tag {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #81C784;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-ejemplo-texto {
+      font-size: 1.2rem;
+      color: #E0E0E0;
+    }
+
+    /* MODALES */
+    .fondo-modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.88);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .caja-modal {
+      background-color: #141414;
+      border: 2px solid #FFFFFF;
+      border-radius: 18px;
+      max-width: 640px;
+      width: 100%;
+      padding: 32px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .paso-indicador {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #A5D6A7;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .btn-cerrar-modal {
+      background: #242424;
+      color: #FFFFFF;
+      border: 1px solid #444444;
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .titulo-tutorial {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    .texto-tutorial {
+      font-size: 1.3rem;
+      color: #E0E0E0;
+      margin-bottom: 22px;
+    }
+
+    .ejemplo-tutorial {
+      background-color: #1D1D1D;
+      border-left: 5px solid #4CAF50;
+      padding: 16px 18px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      color: #FFFFFF;
+      margin-bottom: 26px;
+    }
+
+    .controles-tutorial {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-tut-voz {
+      background-color: #1F1F1F;
+      color: #FFFFFF;
+      border: 2px solid #4A4A4A;
+      border-radius: 10px;
+      padding: 15px 20px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-tut-nav {
+      background-color: #FFFFFF;
+      color: #0A0A0A;
+      border: none;
+      border-radius: 10px;
+      padding: 15px 24px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .btn-tut-atras {
+      background-color: transparent;
+      color: #BDBDBD;
+      border: 2px solid #3A3A3A;
+      border-radius: 10px;
+      padding: 15px 20px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mensaje-natural-compra {
+      background-color: #181818;
+      border: 1px solid #343434;
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 22px;
+      font-size: 1.35rem;
+      color: #F5F5F5;
+    }
+
+    .mensaje-natural-compra p + p {
+      margin-top: 14px;
+    }
+
+    .aviso-natural {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 5px solid #FBC02D;
+      background-color: #211D08;
+      color: #FFF59D;
+      font-size: 1.2rem;
+      border-radius: 6px;
+    }
+
+    .btn-escuchar-resumen {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 2px solid #444444;
+      background-color: #1A1A1A;
+      color: #FFFFFF;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .btn-confirmar-compra {
+      width: 100%;
+      padding: 20px;
+      font-size: 1.4rem;
+      font-weight: 800;
+      border-radius: 12px;
+      border: none;
+      background-color: #2E7D32;
+      color: #FFFFFF;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .btn-confirmar-compra:hover {
+      background-color: #388E3C;
+    }
+
+    .btn-cancelar-compra {
+      width: 100%;
+      padding: 15px;
+      font-size: 1.15rem;
+      font-weight: 600;
+      border-radius: 12px;
+      border: 2px solid #3E3E3E;
+      background-color: transparent;
+      color: #CCCCCC;
+      cursor: pointer;
+    }
+
+    /* BARRA SUPERIOR EN RESULTADOS */
+    .barra-superior {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 24px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #242424;
+    }
+
+    .logo-mini {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #FFFFFF;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+
+    .estado-seguro {
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background-color: #16381C;
+      color: #A5D6A7;
+      border: 1px solid #2E7D32;
+    }
+
+    .estado-peligro {
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background-color: #3E1414;
+      color: #EF9A9A;
+      border: 1px solid #C62828;
+    }
+
+    /* CONTENEDOR DE RESULTADOS */
+    .contenedor-resultados {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 24px 72px;
+    }
+
+    .producto-abierto-wrapper {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .pilar-visual {
+      background-color: #141414;
+      border: 2px solid #2A2A2A;
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .marco-imagen-principal {
+      background-color: #FFFFFF;
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .marco-imagen-principal img {
+      max-width: 100%;
+      max-height: 410px;
+      object-fit: contain;
+    }
+
+    .galeria-miniaturas {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .miniatura-btn {
+      background-color: #FFFFFF;
+      border: 3px solid #333333;
+      border-radius: 10px;
+      padding: 6px;
+      width: 82px;
+      height: 82px;
+      cursor: pointer;
+    }
+
+    .miniatura-btn.activa {
+      border-color: #4CAF50;
+    }
+
+    .miniatura-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .texto-imagen {
+      font-size: 1.3rem;
+      color: #E5E5E5;
+      text-align: center;
+    }
+
+    .pilar-descripcion {
+      background-color: #141414;
+      border: 2px solid #2A2A2A;
+      border-radius: 20px;
+      padding: 28px;
+    }
+
+    .titulo-producto {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-bottom: 14px;
+    }
+
+    .precio-principal {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+
+    .precio-secundario {
+      font-size: 1.2rem;
+      color: #BDBDBD;
+      margin-bottom: 18px;
+    }
+
+    .resumen-corto {
+      font-size: 1.35rem;
+      color: #E5E5E5;
+      margin-bottom: 14px;
+    }
+
+    /* CAMPOS SIMPLES PARA QUE EL AGENTE HAGA EL TRÁMITE */
+    .grupo-campos-tramite {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .campo-tramite-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .campo-tramite-label {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .campo-tramite-input {
+      width: 100%;
+      background-color: #1C1C1C;
+      border: 2px solid #4A4A4A;
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 1.3rem;
+      color: #FFFFFF;
+      outline: none;
+    }
+
+    .campo-tramite-input:focus {
+      border-color: #4CAF50;
+      background-color: #222222;
+    }
+
+    .nota-agente-simple {
+      margin-top: 14px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background-color: #122216;
+      border: 1px solid #274E31;
+      color: #E8F5E9;
+      font-size: 1.3rem;
+    }
+
+    .dato-vendedor {
+      margin-top: 14px;
+      font-size: 1.15rem;
+      color: #A8A8A8;
+    }
+
+    .lista-pasos-simples {
+      list-style: none;
+      margin-top: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .paso-item-simple {
+      background-color: #1A1A1A;
+      border: 1px solid #2F2F2F;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-size: 1.25rem;
+      color: #FFFFFF;
+    }
+
+    .aviso-claro {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-left: 5px solid #FBC02D;
+      background-color: #211D08;
+      color: #FFF59D;
+      font-size: 1.2rem;
+      border-radius: 6px;
+    }
+
+    .pilar-accion {
+      background-color: #141414;
+      border: 2px solid #2A2A2A;
+      border-radius: 20px;
+      padding: 28px;
+    }
+
+    .btn-accion-principal {
+      width: 100%;
+      padding: 22px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      border-radius: 14px;
+      border: none;
+      background-color: #2E7D32;
+      color: #FFFFFF;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .btn-accion-principal:hover {
+      background-color: #388E3C;
+    }
+
+    .fila-secundaria {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .btn-secundario {
+      width: 100%;
+      background-color: #1A1A1A;
+      color: #FFFFFF;
+      border: 2px solid #3A3A3A;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      padding: 16px;
+      cursor: pointer;
+    }
+
+    .btn-secundario:hover {
+      border-color: #FFFFFF;
+    }
+
+    /* LISTA DE RESULTADOS: SOLO IMAGEN Y TIENDA */
+    .grid-solo-imagen-tienda {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-solo-imagen-tienda {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .tarjeta-imagen-tienda {
+      border: 2px solid #2E2E2E;
+      border-radius: 18px;
+      padding: 22px;
+      background-color: #141414;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .tarjeta-imagen-tienda:hover {
+      border-color: #FFFFFF;
+    }
+
+    .marco-foto-limpia {
+      background-color: #FFFFFF;
+      border-radius: 14px;
+      width: 100%;
+      height: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .marco-foto-limpia img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .sin-foto {
+      color: #444444;
+      font-size: 1.15rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .nombre-tienda-grande {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      text-align: center;
+    }
+
+    .btn-abrir-producto {
+      width: 100%;
+      background-color: #FFFFFF;
+      color: #0A0A0A;
+      border: none;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 16px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .btn-abrir-producto:hover {
+      background-color: #E5E5E5;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      font-size: 1.25rem;
+      color: #A5D6A7;
+      font-weight: 700;
+    }
+
+    .btn-volver {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #BDBDBD;
+      text-decoration: underline;
+      font-size: 1.2rem;
+      margin-top: 14px;
+      padding: 14px;
+      cursor: pointer;
+    }
+
+    .cargando {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px 24px;
+      font-size: 1.55rem;
+      color: #E0E0E0;
+    }
+
+    .oculto {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR CON BOTÓN ÚNICO DE AYUDA -->
+  <div id="topNavInicio" class="top-nav">
+    <button class="btn-ayuda-top" onclick="abrirTutorial()">
+      <span class="icono-interrogacion">?</span>
+      <span>Ayuda</span>
+    </button>
+  </div>
+
+  <!-- PANTALLA 1: BUSCADOR CENTRAL -->
+  <main id="vistaInicio" class="pantalla-buscador">
+    <span class="etiqueta-bienvenida">Asistentes por detrás · Tú decides al final</span>
+    <div class="logo-gigante">Pulsa<span class="logo-punto">.</span></div>
+    <p class="bajada-buscador">Dime qué trámite quieres hacer, qué quieres comprar o pega un enlace; nuestros agentes van por detrás y lo dejan simple</p>
+
+    <div class="caja-busqueda">
+      <span class="icono-lupa">🔍</span>
+      <input
+        type="text"
+        id="entradaInput"
+        placeholder="Ej: Pedir hora médica, sacar certificado o comprar zapatillas..."
+        autocomplete="off"
+        onkeydown="if(event.key === 'Enter') procesarEntrada()"
+      >
+      <button class="btn-limpiar" onclick="limpiarInput()" title="Borrar texto">✕</button>
+    </div>
+
+    <button class="btn-buscar" onclick="procesarEntrada()">Buscar</button>
+
+    <div class="zona-ejemplos">
+      <p class="titulo-ejemplos">Toca una idea para probar:</p>
+      <div class="grid-ejemplos">
+        <button class="card-ejemplo" onclick="usarEjemplo('Quiero pedir hora médica en consultorio o clínica')">
+          <span class="card-ejemplo-tag">Hacer trámite</span>
+          <span class="card-ejemplo-texto">"Quiero pedir hora médica en consultorio o clínica"</span>
+        </button>
+        <button class="card-ejemplo" onclick="usarEjemplo('Quiero comprar unas zapatillas negras cómodas para caminar')">
+          <span class="card-ejemplo-tag">Comprar fácil</span>
+          <span class="card-ejemplo-texto">"Zapatillas negras cómodas para caminar"</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- MODAL TUTORIAL PASO A PASO -->
+  <div id="modalTutorial" class="fondo-modal oculto">
+    <div class="caja-modal">
+      <div class="modal-top">
+        <span id="pasoTutorialNum" class="paso-indicador">Paso 1 de 3</span>
+        <button class="btn-cerrar-modal" onclick="cerrarTutorial()">Cerrar ✕</button>
+      </div>
+
+      <h2 id="tituloTutorial" class="titulo-tutorial"></h2>
+      <p id="textoTutorial" class="texto-tutorial"></p>
+      <div id="ejemploTutorial" class="ejemplo-tutorial"></div>
+
+      <div class="controles-tutorial">
+        <button class="btn-tut-voz" onclick="escucharTutorial()">🔊 Escuchar</button>
+        <button id="btnTutAtras" class="btn-tut-atras oculto" onclick="cambiarPasoTutorial(-1)">Anterior</button>
+        <button id="btnTutSiguiente" class="btn-tut-nav" onclick="cambiarPasoTutorial(1)">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL MENSAJE NATURAL DE COMPRA -->
+  <div id="modalResumenCompra" class="fondo-modal oculto">
+    <div class="caja-modal">
+      <div class="modal-top">
+        <span class="paso-indicador">Antes de terminar</span>
+        <button class="btn-cerrar-modal" onclick="cerrarResumenCompra()">Cerrar ✕</button>
+      </div>
+
+      <div class="mensaje-natural-compra">
+        <p id="fraseNaturalCompra"></p>
+        <p id="fraseNaturalCierre"></p>
+        <div id="resumenProdAlerta" class="aviso-natural oculto"></div>
+      </div>
+
+      <button class="btn-escuchar-resumen" onclick="escucharResumenCompra()">🔊 Escuchar este mensaje</button>
+      <button class="btn-confirmar-compra" onclick="confirmarCompra()">Confirmar compra</button>
+      <button class="btn-cancelar-compra" onclick="cerrarResumenCompra()">Volver atrás</button>
+    </div>
+  </div>
+
+  <!-- PANTALLA DE CARGA -->
+  <div id="vistaCarga" class="cargando oculto">
+    Revisando por detrás y ordenando en palabras simples...
+  </div>
+
+  <!-- PANTALLA 2: RESULTADOS -->
+  <div id="vistaResultado" class="oculto">
+    <header class="barra-superior">
+      <button class="logo-mini" onclick="reiniciar()">Pulsa<span class="logo-punto">.</span></button>
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <span id="badgeSeguridad"></span>
+        <button class="btn-ayuda-top" style="padding: 8px 16px; font-size: 1rem;" onclick="abrirTutorial()">
+          <span class="icono-interrogacion" style="width: 22px; height: 22px; font-size: 0.9rem;">?</span>
+          <span>Ayuda</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="contenedor-resultados">
+      <!-- VISTA PÁGINA SIMPLIFICADA / FORMULARIO TRÁMITE / RESULTADO AGENTE -->
+      <div id="modoPaginaSimple" class="producto-abierto-wrapper oculto">
+
+        <!-- PILAR 1: VISUAL (SI HAY IMAGEN) -->
+        <div id="bloqueVisualSimple" class="pilar-visual oculto">
+          <div id="marcoImagen" class="marco-imagen-principal oculto">
+            <img id="imgProductoPrincipal" alt="Imagen de la página">
+          </div>
+          <div id="galeriaMiniaturas" class="galeria-miniaturas oculto"></div>
+          <p id="descImagen" class="texto-imagen"></p>
+        </div>
+
+        <!-- PILAR 2: CONTENIDO SIMPLE / PEDIDA DE DATOS DEL TRÁMITE -->
+        <div class="pilar-descripcion">
+          <h2 id="tituloSimple" class="titulo-producto"></h2>
+          <div id="precioGeneral" class="precio-principal oculto"></div>
+          <div id="precioCmr" class="precio-secundario oculto"></div>
+          <p id="resumenDescripcion" class="resumen-corto"></p>
+
+          <!-- FORMULARIO LIMPIO PARA PEDIR DATOS DEL TRÁMITE -->
+          <div id="contenedorFormularioTramite" class="grupo-campos-tramite oculto"></div>
+
+          <!-- RESPUESTA NATURAL DEL AGENTE TRAS ENTRAR AL SITIO OFICIAL -->
+          <div id="notaAgenteSimple" class="nota-agente-simple oculto"></div>
+
+          <p id="filaVendedor" class="dato-vendedor oculto">Vende: <span id="vendedor"></span></p>
+          <ul id="listaPasosSimples" class="lista-pasos-simples oculto"></ul>
+          <div id="alertaBox" class="aviso-claro oculto"></div>
+        </div>
+
+        <!-- PILAR 3: ACCIÓN -->
+        <div class="pilar-accion">
+          <button id="btnAccionPrincipal" class="btn-accion-principal" onclick="manejarAccionPrincipal()">
+            Continuar
+          </button>
+
+          <div class="fila-secundaria">
+            <button class="btn-secundario" onclick="leerTodo()">Escuchar</button>
+            <button class="btn-secundario" onclick="pedirAyuda()">Pedir ayuda</button>
+          </div>
+
+          <p id="mensajeAccion" class="feedback"></p>
+        </div>
+
+      </div>
+
+      <!-- VISTA BÚSQUEDA DE COMPRA: SOLO IMAGEN DEL PRODUCTO Y TIENDA -->
+      <div id="modoCompraVisual" class="oculto">
+        <div id="gridSoloImagenTienda" class="grid-solo-imagen-tienda"></div>
+      </div>
+
+      <button class="btn-volver" onclick="reiniciar()">← Volver al buscador principal</button>
+    </section>
+  </div>
+
+  <script>
+    let resumenVoz = "";
+    let vozResumenCompra = "";
+    let pasoActual = 0;
+    let datosActuales = null;
+    let estadoModo = ""; // "enlace_compra" | "enlace_info" | "formulario_tramite" | "tramite_ejecutado"
+    let tramiteConfig = null;
+
+    const pasosTutorial = [
+      {
+        titulo: "1. Pide un trámite, busca algo o pega un enlace",
+        texto: "Escribe lo que necesitas hacer. Si es un trámite, te pediremos solo tus datos básicos para que nuestro agente entre al sitio oficial por ti.",
+        ejemplo: "Ejemplo: 'Quiero pedir hora médica en consultorio o clínica'"
+      },
+      {
+        titulo: "2. El agente trabaja en la página oficial",
+        texto: "Con tus datos, el asistente entra a la página oficial, llena o prepara lo necesario y te lo cuenta en palabras muy simples.",
+        ejemplo: "Sin menús difíciles ni letras pequeñas."
+      },
+      {
+        titulo: "3. Tú confirmas al final",
+        texto: "Nada queda cerrado sin que tú lo apruebes. Puedes escuchar todo en voz alta o pedir ayuda.",
+        ejemplo: "Toca 'Escuchar' cuando quieras oír el resumen."
+      }
+    ];
+
+    function abrirTutorial() {
+      pasoActual = 0;
+      renderPasoTutorial();
+      document.getElementById("modalTutorial").classList.remove("oculto");
+    }
+
+    function cerrarTutorial() {
+      window.speechSynthesis.cancel();
+      document.getElementById("modalTutorial").classList.add("oculto");
+    }
+
+    function renderPasoTutorial() {
+      const paso = pasosTutorial[pasoActual];
+      document.getElementById("pasoTutorialNum").innerText = `Guía rápida · Paso ${pasoActual + 1} de ${pasosTutorial.length}`;
+      document.getElementById("tituloTutorial").innerText = paso.titulo;
+      document.getElementById("textoTutorial").innerText = paso.texto;
+      document.getElementById("ejemploTutorial").innerText = paso.ejemplo;
+
+      document.getElementById("btnTutAtras").classList.toggle("oculto", pasoActual === 0);
+      document.getElementById("btnTutSiguiente").innerText =
+        pasoActual === pasosTutorial.length - 1 ? "¡Entendido, empezar!" : "Siguiente →";
+    }
+
+    function cambiarPasoTutorial(delta) {
+      window.speechSynthesis.cancel();
+      if (pasoActual + delta >= pasosTutorial.length) {
+        cerrarTutorial();
+        document.getElementById("entradaInput").focus();
+        return;
+      }
+      pasoActual = Math.max(0, pasoActual + delta);
+      renderPasoTutorial();
+    }
+
+    function escucharTutorial() {
+      window.speechSynthesis.cancel();
+      const paso = pasosTutorial[pasoActual];
+      const voz = new SpeechSynthesisUtterance(`${paso.titulo}. ${paso.texto}. ${paso.ejemplo}`);
+      voz.lang = "es-CL";
+      voz.rate = 0.92;
+      window.speechSynthesis.speak(voz);
+    }
+
+    function construirMensajeNatural(prod) {
+      const nombre = (prod.titulo_simple || "este producto").trim();
+      const tienda = (prod.vendedor && prod.vendedor !== "-") ? ` en ${prod.vendedor.trim()}` : "";
+      const precio = (prod.precio_general && prod.precio_general !== "-") ? ` por ${prod.precio_general.trim()}` : "";
+      const paraQue = (prod.resumen_descripcion && prod.resumen_descripcion !== "-")
+        ? ` Sirve para ${prod.resumen_descripcion.trim().charAt(0).toLowerCase() + prod.resumen_descripcion.trim().slice(1)}`
+        : "";
+
+      const principal = `Vas a llevar ${nombre}${tienda}${precio}.${paraQue}`;
+      const cierre = "Si estás seguro, aprieta Confirmar compra. Si prefieres pensarlo, vuelve atrás sin problema.";
+      return { principal, cierre };
+    }
+
+    async function manejarAccionPrincipal() {
+      if (estadoModo === "enlace_compra" && datosActuales) {
+        abrirResumenCompra();
+      } else if (estadoModo === "formulario_tramite" && tramiteConfig) {
+        await enviarDatosAlAgente();
+      } else if (estadoModo === "tramite_ejecutado") {
+        document.getElementById("mensajeAccion").innerText =
+          "Listo, confirmaste el trámite. Quedó todo respaldado en palabras simples.";
+      } else {
+        document.getElementById("mensajeAccion").innerText =
+          "Listo. Quedó todo revisado en palabras simples.";
+      }
+    }
+
+    async function enviarDatosAlAgente() {
+      const inputs = document.querySelectorAll(".campo-tramite-input");
+      const datosUsuario = {};
+      let hayAlgunDato = false;
+
+      inputs.forEach((inp) => {
+        const etiqueta = inp.dataset.etiqueta;
+        const val = inp.value.trim();
+        datosUsuario[etiqueta] = val;
+        if (val) hayAlgunDato = true;
+      });
+
+      if (!hayAlgunDato) {
+        return alert("Escribe al menos un dato para que el asistente pueda hacer el trámite.");
+      }
+
+      document.getElementById("vistaResultado").classList.add("oculto");
+      document.getElementById("vistaCarga").innerText =
+        `El asistente está entrando a ${tramiteConfig.sitio_oficial_nombre} con tus datos...`;
+      document.getElementById("vistaCarga").classList.remove("oculto");
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/ejecutar-tramite", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tramite: tramiteConfig.titulo_pagina_simple,
+            url_oficial: tramiteConfig.url_oficial_tramite,
+            datos_usuario: datosUsuario
+          })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          document.getElementById("vistaCarga").classList.add("oculto");
+          document.getElementById("vistaResultado").classList.remove("oculto");
+          return alert("Error: " + (data.detail || "No se pudo completar la gestión del agente."));
+        }
+
+        document.getElementById("vistaCarga").classList.add("oculto");
+        document.getElementById("vistaResultado").classList.remove("oculto");
+
+        estadoModo = "tramite_ejecutado";
+        document.getElementById("badgeSeguridad").innerText = "Gestionado en sitio oficial";
+        document.getElementById("contenedorFormularioTramite").classList.add("oculto");
+
+        document.getElementById("resumenDescripcion").innerText = data.resumen_natural_agente;
+
+        const notaAgente = document.getElementById("notaAgenteSimple");
+        notaAgente.innerText = `Página oficial revisada: ${tramiteConfig.sitio_oficial_nombre}`;
+        notaAgente.classList.remove("oculto");
+
+        const ulPasos = document.getElementById("listaPasosSimples");
+        ulPasos.innerHTML = "";
+        if (data.detalle_pasos_hechos && data.detalle_pasos_hechos.length > 0) {
+          data.detalle_pasos_hechos.forEach((paso, idx) => {
+            const li = document.createElement("li");
+            li.className = "paso-item-simple";
+            li.innerText = `${idx + 1}. ${paso}`;
+            ulPasos.appendChild(li);
+          });
+          ulPasos.classList.remove("oculto");
+        } else {
+          ulPasos.classList.add("oculto");
+        }
+
+        const alertaBox = document.getElementById("alertaBox");
+        if (data.advertencia_final && data.advertencia_final !== "-") {
+          alertaBox.innerText = data.advertencia_final;
+          alertaBox.classList.remove("oculto");
+        } else {
+          alertaBox.classList.add("oculto");
+        }
+
+        document.getElementById("btnAccionPrincipal").innerText = "Confirmar trámite";
+        const pasosTexto = (data.detalle_pasos_hechos || []).join(". ");
+        resumenVoz = `${data.resumen_natural_agente}. ${pasosTexto}.`;
+      } catch (e) {
+        document.getElementById("vistaCarga").classList.add("oculto");
+        document.getElementById("vistaResultado").classList.remove("oculto");
+        alert("No pude conectar con el servidor local. Asegúrate de que uvicorn esté corriendo.");
+      }
+    }
+
+    function abrirResumenCompra() {
+      if (!datosActuales) return;
+      const { principal, cierre } = construirMensajeNatural(datosActuales);
+
+      document.getElementById("fraseNaturalCompra").innerText = principal;
+      document.getElementById("fraseNaturalCierre").innerText = cierre;
+
+      const alertaEl = document.getElementById("resumenProdAlerta");
+      let textoAlerta = "";
+      if (datosActuales.alerta_o_trampa && datosActuales.alerta_o_trampa !== "-") {
+        textoAlerta = `Ojo con esto: ${datosActuales.alerta_o_trampa}`;
+        alertaEl.innerText = textoAlerta;
+        alertaEl.classList.remove("oculto");
+      } else {
+        alertaEl.classList.add("oculto");
+      }
+
+      vozResumenCompra = `${principal} ${textoAlerta} ${cierre}`;
+      document.getElementById("modalResumenCompra").classList.remove("oculto");
+    }
+
+    function escucharResumenCompra() {
+      window.speechSynthesis.cancel();
+      const voz = new SpeechSynthesisUtterance(vozResumenCompra);
+      voz.lang = "es-CL";
+      voz.rate = 0.92;
+      window.speechSynthesis.speak(voz);
+    }
+
+    function cerrarResumenCompra() {
+      window.speechSynthesis.cancel();
+      document.getElementById("modalResumenCompra").classList.add("oculto");
+    }
+
+    function confirmarCompra() {
+      const nombre = (datosActuales && datosActuales.titulo_simple) ? datosActuales.titulo_simple : "tu producto";
+      cerrarResumenCompra();
+      document.getElementById("mensajeAccion").innerText =
+        `Listo, confirmaste ${nombre}. Quedó todo anotado con claridad.`;
+    }
+
+    function limpiarInput() {
+      const input = document.getElementById("entradaInput");
+      input.value = "";
+      input.focus();
+    }
+
+    function usarEjemplo(texto) {
+      document.getElementById("entradaInput").value = texto;
+      procesarEntrada(texto);
+    }
+
+    function abrirProducto(url) {
+      procesarEntrada(url);
+    }
+
+    async function procesarEntrada(valorForzado = null) {
+      const entrada = (typeof valorForzado === "string" ? valorForzado : document.getElementById("entradaInput").value).trim();
+      if (!entrada) return alert("Escribe lo que necesitas o pega un enlace primero.");
+
+      document.getElementById("topNavInicio").classList.add("oculto");
+      document.getElementById("vistaInicio").classList.add("oculto");
+      document.getElementById("vistaResultado").classList.add("oculto");
+      document.getElementById("vistaCarga").innerText = "Revisando por detrás y ordenando en palabras simples...";
+      document.getElementById("vistaCarga").classList.remove("oculto");
+      document.getElementById("mensajeAccion").innerText = "";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/procesar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ entrada })
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          reiniciar();
+          return alert("Error: " + (data.detail || "No se pudo procesar tu solicitud."));
+        }
+
+        document.getElementById("vistaCarga").classList.add("oculto");
+        document.getElementById("vistaResultado").classList.remove("oculto");
+
+        const badge = document.getElementById("badgeSeguridad");
+
+        if (data.modo === "enlace") {
+          datosActuales = data;
+          tramiteConfig = null;
+          const tienePrecio = data.precio_general && data.precio_general !== "-";
+          estadoModo = tienePrecio ? "enlace_compra" : "enlace_info";
+
+          document.getElementById("modoPaginaSimple").classList.remove("oculto");
+          document.getElementById("modoCompraVisual").classList.add("oculto");
+          document.getElementById("contenedorFormularioTramite").classList.add("oculto");
+          document.getElementById("notaAgenteSimple").classList.add("oculto");
+
+          if (data.es_sitio_oficial) {
+            badge.className = "estado-seguro";
+            badge.innerText = "Sitio conocido";
+          } else {
+            badge.className = "estado-peligro";
+            badge.innerText = "Revisar enlace";
+          }
+
+          const bloqueVisual = document.getElementById("bloqueVisualSimple");
+          const marco = document.getElementById("marcoImagen");
+          const imgPrincipal = document.getElementById("imgProductoPrincipal");
+          const galeria = document.getElementById("galeriaMiniaturas");
+          galeria.innerHTML = "";
+
+          const tieneImagenes = data.imagenes && data.imagenes.length > 0;
+          const tieneDescImg = data.descripcion_imagen && data.descripcion_imagen !== "-";
+
+          if (tieneImagenes || tieneDescImg) {
+            bloqueVisual.classList.remove("oculto");
+            if (tieneImagenes) {
+              imgPrincipal.src = data.imagenes[0];
+              marco.classList.remove("oculto");
+
+              if (data.imagenes.length > 1) {
+                galeria.classList.remove("oculto");
+                data.imagenes.forEach((src, i) => {
+                  const btn = document.createElement("button");
+                  btn.className = "miniatura-btn" + (i === 0 ? " activa" : "");
+                  btn.innerHTML = `<img src="${src}" alt="Vista ${i + 1}">`;
+                  btn.onclick = () => {
+                    imgPrincipal.src = src;
+                    document.querySelectorAll(".miniatura-btn").forEach(b => b.classList.remove("activa"));
+                    btn.classList.add("activa");
+                  };
+                  galeria.appendChild(btn);
+                });
+              } else {
+                galeria.classList.add("oculto");
+              }
+            } else {
+              marco.classList.add("oculto");
+              galeria.classList.add("oculto");
+            }
+            document.getElementById("descImagen").innerText = tieneDescImg ? data.descripcion_imagen : "";
+          } else {
+            bloqueVisual.classList.add("oculto");
+          }
+
+          document.getElementById("tituloSimple").innerText = data.titulo_simple;
+
+          const precioGenEl = document.getElementById("precioGeneral");
+          const precioCmrEl = document.getElementById("precioCmr");
+          if (tienePrecio) {
+            precioGenEl.innerText = data.precio_general;
+            precioGenEl.classList.remove("oculto");
+            if (data.precio_cmr && data.precio_cmr !== "-") {
+              precioCmrEl.innerText = `Con tarjeta: ${data.precio_cmr}`;
+              precioCmrEl.classList.remove("oculto");
+            } else {
+              precioCmrEl.classList.add("oculto");
+            }
+          } else {
+            precioGenEl.classList.add("oculto");
+            precioCmrEl.classList.add("oculto");
+          }
+
+          document.getElementById("resumenDescripcion").innerText = data.resumen_descripcion;
+          document.getElementById("listaPasosSimples").classList.add("oculto");
+
+          const filaVend = document.getElementById("filaVendedor");
+          if (data.vendedor && data.vendedor !== "-") {
+            document.getElementById("vendedor").innerText = data.vendedor;
+            filaVend.classList.remove("oculto");
+          } else {
+            filaVend.classList.add("oculto");
+          }
+
+          const alertaBox = document.getElementById("alertaBox");
+          if (data.alerta_o_trampa && data.alerta_o_trampa !== "-") {
+            alertaBox.innerText = data.alerta_o_trampa;
+            alertaBox.classList.remove("oculto");
+          } else {
+            alertaBox.classList.add("oculto");
+          }
+
+          document.getElementById("btnAccionPrincipal").innerText =
+            tienePrecio ? "Comprar" : (data.accion_sugerida || "Confirmar");
+
+          resumenVoz = `${data.titulo_simple}. ${data.resumen_descripcion}.`;
+        } else if (data.modo === "formulario_tramite") {
+          datosActuales = null;
+          tramiteConfig = data;
+          estadoModo = "formulario_tramite";
+
+          document.getElementById("modoPaginaSimple").classList.remove("oculto");
+          document.getElementById("modoCompraVisual").classList.add("oculto");
+          document.getElementById("bloqueVisualSimple").classList.add("oculto");
+          document.getElementById("precioGeneral").classList.add("oculto");
+          document.getElementById("precioCmr").classList.add("oculto");
+          document.getElementById("filaVendedor").classList.add("oculto");
+          document.getElementById("listaPasosSimples").classList.add("oculto");
+          document.getElementById("notaAgenteSimple").classList.add("oculto");
+
+          badge.className = "estado-seguro";
+          badge.innerText = data.sitio_oficial_nombre || "Sitio oficial";
+
+          document.getElementById("tituloSimple").innerText = data.titulo_pagina_simple;
+          document.getElementById("resumenDescripcion").innerText = data.explicacion_simple;
+
+          const formDiv = document.getElementById("contenedorFormularioTramite");
+          formDiv.innerHTML = "";
+          if (data.campos_requeridos && data.campos_requeridos.length > 0) {
+            data.campos_requeridos.forEach((campo) => {
+              const box = document.createElement("div");
+              box.className = "campo-tramite-box";
+              box.innerHTML = `
+                <label class="campo-tramite-label">${campo.etiqueta}</label>
+                <input type="text" class="campo-tramite-input" data-etiqueta="${campo.etiqueta}" placeholder="${campo.ejemplo}">
+              `;
+              formDiv.appendChild(box);
+            });
+            formDiv.classList.remove("oculto");
+          } else {
+            formDiv.classList.add("oculto");
+          }
+
+          const alertaBox = document.getElementById("alertaBox");
+          if (data.aviso_importante && data.aviso_importante !== "-") {
+            alertaBox.innerText = data.aviso_importante;
+            alertaBox.classList.remove("oculto");
+          } else {
+            alertaBox.classList.add("oculto");
+          }
+
+          document.getElementById("btnAccionPrincipal").innerText = "Hacer trámite con mis datos";
+          const listaCamposVoz = (data.campos_requeridos || []).map(c => c.etiqueta).join(", ");
+          resumenVoz = `${data.titulo_pagina_simple}. ${data.explicacion_simple}. Necesito que escribas: ${listaCamposVoz}.`;
+        } else {
+          datosActuales = null;
+          tramiteConfig = null;
+          estadoModo = "compra_visual";
+
+          document.getElementById("modoPaginaSimple").classList.add("oculto");
+          document.getElementById("modoCompraVisual").classList.remove("oculto");
+
+          badge.className = "estado-seguro";
+          badge.innerText = "Tiendas oficiales";
+
+          const grid = document.getElementById("gridSoloImagenTienda");
+          grid.innerHTML = "";
+
+          data.productos.forEach((prod) => {
+            const card = document.createElement("div");
+            card.className = "tarjeta-imagen-tienda";
+
+            const fotoHtml = prod.imagen
+              ? `<div class="marco-foto-limpia"><img src="${prod.imagen}" alt="${prod.tienda}"></div>`
+              : `<div class="marco-foto-limpia"><span class="sin-foto">Ver en ${prod.tienda}</span></div>`;
+
+            card.innerHTML = `
+              ${fotoHtml}
+              <div class="nombre-tienda-grande">${prod.tienda}</div>
+              <button class="btn-abrir-producto">Abrir producto</button>
+            `;
+
+            card.querySelector(".btn-abrir-producto").onclick = () => abrirProducto(prod.url);
+            grid.appendChild(card);
+          });
+        }
+      } catch (e) {
+        reiniciar();
+        alert("No pude conectar con el servidor local. Asegúrate de que uvicorn esté corriendo.");
+      }
+    }
+
+    function leerTodo() {
+      window.speechSynthesis.cancel();
+      const voz = new SpeechSynthesisUtterance(resumenVoz);
+      voz.lang = "es-CL";
+      voz.rate = 0.92;
+      window.speechSynthesis.speak(voz);
+    }
+
+    function pedirAyuda() {
+      document.getElementById("mensajeAccion").innerText =
+        "Resumen preparado para compartir con una persona de confianza.";
+    }
+
+    function reiniciar() {
+      window.speechSynthesis.cancel();
+      datosActuales = null;
+      tramiteConfig = null;
+      estadoModo = "";
+      document.getElementById("entradaInput").value = "";
+      document.getElementById("vistaCarga").classList.add("oculto");
+      document.getElementById("vistaResultado").classList.add("oculto");
+      document.getElementById("topNavInicio").classList.remove("oculto");
+      document.getElementById("vistaInicio").classList.remove("oculto");
+    }
+  </script>
+</body>
+</html>
