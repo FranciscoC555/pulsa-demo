@@ -981,6 +981,20 @@
       }
     ];
 
+    function crearFotoProductoSvg(titulo, acento) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+        <rect width="400" height="300" fill="#F8F9FA"/>
+        <ellipse cx="200" cy="235" rx="125" ry="18" fill="#E0E0E0"/>
+        <path d="M85 195 C95 155, 145 145, 185 150 L235 120 C250 115, 268 128, 275 148 L315 175 C328 185, 325 212, 305 215 L95 215 C80 215, 78 205, 85 195 Z" fill="#1C1C1C"/>
+        <path d="M85 202 L318 202 L312 218 L92 218 Z" fill="${acento}"/>
+        <line x1="175" y1="148" x2="195" y2="162" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        <line x1="195" y1="138" x2="215" y2="152" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        <line x1="215" y1="128" x2="235" y2="142" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+        <text x="200" y="272" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#333333" text-anchor="middle">${titulo}</text>
+      </svg>`;
+      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
+    }
+
     function respaldoProcesarLocal(entrada) {
       const texto = (entrada || "").trim();
       const esEnlace = texto.toLowerCase().startsWith("http://") ||
@@ -1001,8 +1015,13 @@
           modo: "enlace",
           es_sitio_oficial: esOficial,
           url_original: url,
-          imagenes: [],
-          descripcion_imagen: "Vista simplificada del portal",
+          imagenes: esTienda ? [
+            crearFotoProductoSvg("Vista lateral · Zapatilla Negra", "#4CAF50"),
+            crearFotoProductoSvg("Suela acolchada antideslizante", "#2E7D32")
+          ] : [],
+          descripcion_imagen: esTienda
+            ? "Zapatilla negra liviana con suela acolchada y cierre de cordones"
+            : "Vista simplificada del portal",
           titulo_simple: esTienda ? "Zapatillas negras cómodas seleccionadas" : "Resumen simple del enlace",
           precio_general: esTienda ? "$34.990" : "-",
           precio_cmr: esTienda ? "$29.990" : "-",
@@ -1021,9 +1040,21 @@
           modo: "compra_visual",
           _respaldo: true,
           productos: [
-            { tienda: "Falabella", imagen: "", url: "https://www.falabella.com/falabella-cl" },
-            { tienda: "Ripley", imagen: "", url: "https://simple.ripley.cl" },
-            { tienda: "Paris", imagen: "", url: "https://www.paris.cl" }
+            {
+              tienda: "Falabella",
+              imagen: crearFotoProductoSvg("Modelo Urbano · Falabella", "#4CAF50"),
+              url: "https://www.falabella.com/falabella-cl"
+            },
+            {
+              tienda: "Ripley",
+              imagen: crearFotoProductoSvg("Modelo Confort · Ripley", "#7B1FA2"),
+              url: "https://simple.ripley.cl"
+            },
+            {
+              tienda: "Paris",
+              imagen: crearFotoProductoSvg("Modelo Caminata · Paris", "#0288D1"),
+              url: "https://www.paris.cl"
+            }
           ]
         };
       }
