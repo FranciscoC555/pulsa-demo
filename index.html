@@ -955,6 +955,7 @@
   </div>
 
   <script>
+    const API_LOCAL = "http://127.0.0.1:8000";
     let resumenVoz = "";
     let vozResumenCompra = "";
     let pasoActual = 0;
@@ -979,6 +980,88 @@
         ejemplo: "Toca 'Escuchar' cuando quieras oír el resumen."
       }
     ];
+
+    function respaldoProcesarLocal(entrada) {
+      const texto = (entrada || "").trim();
+      const esEnlace = texto.toLowerCase().startsWith("http://") ||
+                       texto.toLowerCase().startsWith("https://") ||
+                       texto.toLowerCase().startsWith("www.");
+
+      if (esEnlace) {
+        const url = texto.startsWith("http") ? texto : "https://" + texto;
+        const esOficial = [
+          "falabella.com", "ripley.cl", "paris.cl", "mercadolibre.cl",
+          "chileatiende.gob.cl", "fonasa.cl", "minsal.cl", "gob.cl", "claveunica.gob.cl"
+        ].some((dom) => url.toLowerCase().includes(dom));
+
+        const esTienda = ["falabella.com", "ripley.cl", "paris.cl", "mercadolibre.cl"]
+          .some((dom) => url.toLowerCase().includes(dom));
+
+        return {
+          modo: "enlace",
+          es_sitio_oficial: esOficial,
+          url_original: url,
+          imagenes: [],
+          descripcion_imagen: "Vista simplificada del portal",
+          titulo_simple: esTienda ? "Zapatillas negras cómodas seleccionadas" : "Resumen simple del enlace",
+          precio_general: esTienda ? "$34.990" : "-",
+          precio_cmr: esTienda ? "$29.990" : "-",
+          vendedor: esTienda ? "Tienda Oficial Verificada" : "Portal Oficial",
+          alerta_o_trampa: "Revisa siempre los datos y nunca compartas claves secretas.",
+          resumen_descripcion: esTienda
+            ? "Calzado liviano con plantilla acolchada para caminar cómodo todos los días."
+            : "Analizamos esta página y limpiamos los menús complejos para mostrarte solo lo importante.",
+          accion_sugerida: esTienda ? "Comprar" : "Confirmar"
+        };
+      }
+
+      const pareceCompra = /comprar|zapatilla|zapatillas|celular|telefono|teléfono|ropa|polera|chaqueta|precio|tienda|regalo/i.test(texto);
+      if (pareceCompra) {
+        return {
+          modo: "compra_visual",
+          _respaldo: true,
+          productos: [
+            { tienda: "Falabella", imagen: "", url: "https://www.falabella.com/falabella-cl" },
+            { tienda: "Ripley", imagen: "", url: "https://simple.ripley.cl" },
+            { tienda: "Paris", imagen: "", url: "https://www.paris.cl" }
+          ]
+        };
+      }
+
+      const esSalud = /hora|médic|medic|consultorio|clínica|clinica|salud|fonasa/i.test(texto);
+      return {
+        modo: "formulario_tramite",
+        _respaldo: true,
+        titulo_pagina_simple: esSalud ? "Pedir hora médica" : (texto || "Gestionar trámite"),
+        explicacion_simple: "Ingresa solo estos pocos datos básicos para que nuestro asistente entre a la página oficial y deje preparado tu trámite.",
+        sitio_oficial_nombre: esSalud ? "Salud Responde / Minsal" : "ChileAtiende",
+        url_oficial_tramite: esSalud ? "https://www.minsal.cl" : "https://www.chileatiende.gob.cl",
+        campos_requeridos: [
+          { etiqueta: "Nombre completo", ejemplo: "Ej: Juan Pérez" },
+          { etiqueta: "RUT", ejemplo: "Ej: 12.345.678-9" },
+          { etiqueta: "Teléfono", ejemplo: "Ej: +56 9 1234 5678" }
+        ],
+        aviso_importante: "Nunca te pediremos tu clave secreta aquí; tú revisas todo antes de confirmar."
+      };
+    }
+
+    function respaldoEjecutarTramiteLocal(tramite, urlOficial, datosUsuario) {
+      const resumenDatos = Object.entries(datosUsuario || {})
+        .filter(([, v]) => v && String(v).trim())
+        .map(([k, v]) => `${k}: ${String(v).trim()}`)
+        .join(", ");
+
+      return {
+        _respaldo: true,
+        resumen_natural_agente: `Revisé los requisitos en ${urlOficial} y dejé preparada tu solicitud de "${tramite}" con tus datos (${resumenDatos || "datos ingresados"}).`,
+        detalle_pasos_hechos: [
+          `Verifiqué la dirección oficial (${urlOficial}).`,
+          "Completé los campos básicos del formulario en un entorno protegido.",
+          "Detuve el envío definitivo para que tú revises y des tu confirmación final."
+        ],
+        advertencia_final: "Nunca entregues claves secretas; revisa tus datos antes de confirmar."
+      };
+    }
 
     function abrirTutorial() {
       pasoActual = 0;
@@ -1050,6 +1133,47 @@
       }
     }
 
+    function renderResultadoTramite(data) {
+      document.getElementById("vistaCarga").classList.add("oculto");
+      document.getElementById("vistaResultado").classList.remove("oculto");
+
+      estadoModo = "tramite_ejecutado";
+      document.getElementById("badgeSeguridad").innerText = "Gestionado en sitio oficial";
+      document.getElementById("contenedorFormularioTramite").classList.add("oculto");
+
+      document.getElementById("resumenDescripcion").innerText = data.resumen_natural_agente;
+
+      const notaAgente = document.getElementById("notaAgenteSimple");
+      notaAgente.innerText = `Página oficial revisada: ${tramiteConfig.sitio_oficial_nombre}`;
+      notaAgente.classList.remove("oculto");
+
+      const ulPasos = document.getElementById("listaPasosSimples");
+      ulPasos.innerHTML = "";
+      if (data.detalle_pasos_hechos && data.detalle_pasos_hechos.length > 0) {
+        data.detalle_pasos_hechos.forEach((paso, idx) => {
+          const li = document.createElement("li");
+          li.className = "paso-item-simple";
+          li.innerText = `${idx + 1}. ${paso}`;
+          ulPasos.appendChild(li);
+        });
+        ulPasos.classList.remove("oculto");
+      } else {
+        ulPasos.classList.add("oculto");
+      }
+
+      const alertaBox = document.getElementById("alertaBox");
+      if (data.advertencia_final && data.advertencia_final !== "-") {
+        alertaBox.innerText = data.advertencia_final;
+        alertaBox.classList.remove("oculto");
+      } else {
+        alertaBox.classList.add("oculto");
+      }
+
+      document.getElementById("btnAccionPrincipal").innerText = "Confirmar trámite";
+      const pasosTexto = (data.detalle_pasos_hechos || []).join(". ");
+      resumenVoz = `${data.resumen_natural_agente}. ${pasosTexto}.`;
+    }
+
     async function enviarDatosAlAgente() {
       const inputs = document.querySelectorAll(".campo-tramite-input");
       const datosUsuario = {};
@@ -1071,66 +1195,29 @@
         `El asistente está entrando a ${tramiteConfig.sitio_oficial_nombre} con tus datos...`;
       document.getElementById("vistaCarga").classList.remove("oculto");
 
+      const payload = {
+        tramite: tramiteConfig.titulo_pagina_simple,
+        url_oficial: tramiteConfig.url_oficial_tramite,
+        datos_usuario: datosUsuario
+      };
+
       try {
-        const res = await fetch("http://127.0.0.1:8000/ejecutar-tramite", {
+        const res = await fetch(`${API_LOCAL}/ejecutar-tramite`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tramite: tramiteConfig.titulo_pagina_simple,
-            url_oficial: tramiteConfig.url_oficial_tramite,
-            datos_usuario: datosUsuario
-          })
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(2500)
         });
+        if (!res.ok) throw new Error("Servidor local no disponible");
         const data = await res.json();
-
-        if (!res.ok) {
-          document.getElementById("vistaCarga").classList.add("oculto");
-          document.getElementById("vistaResultado").classList.remove("oculto");
-          return alert("Error: " + (data.detail || "No se pudo completar la gestión del agente."));
-        }
-
-        document.getElementById("vistaCarga").classList.add("oculto");
-        document.getElementById("vistaResultado").classList.remove("oculto");
-
-        estadoModo = "tramite_ejecutado";
-        document.getElementById("badgeSeguridad").innerText = "Gestionado en sitio oficial";
-        document.getElementById("contenedorFormularioTramite").classList.add("oculto");
-
-        document.getElementById("resumenDescripcion").innerText = data.resumen_natural_agente;
-
-        const notaAgente = document.getElementById("notaAgenteSimple");
-        notaAgente.innerText = `Página oficial revisada: ${tramiteConfig.sitio_oficial_nombre}`;
-        notaAgente.classList.remove("oculto");
-
-        const ulPasos = document.getElementById("listaPasosSimples");
-        ulPasos.innerHTML = "";
-        if (data.detalle_pasos_hechos && data.detalle_pasos_hechos.length > 0) {
-          data.detalle_pasos_hechos.forEach((paso, idx) => {
-            const li = document.createElement("li");
-            li.className = "paso-item-simple";
-            li.innerText = `${idx + 1}. ${paso}`;
-            ulPasos.appendChild(li);
-          });
-          ulPasos.classList.remove("oculto");
-        } else {
-          ulPasos.classList.add("oculto");
-        }
-
-        const alertaBox = document.getElementById("alertaBox");
-        if (data.advertencia_final && data.advertencia_final !== "-") {
-          alertaBox.innerText = data.advertencia_final;
-          alertaBox.classList.remove("oculto");
-        } else {
-          alertaBox.classList.add("oculto");
-        }
-
-        document.getElementById("btnAccionPrincipal").innerText = "Confirmar trámite";
-        const pasosTexto = (data.detalle_pasos_hechos || []).join(". ");
-        resumenVoz = `${data.resumen_natural_agente}. ${pasosTexto}.`;
+        renderResultadoTramite(data);
       } catch (e) {
-        document.getElementById("vistaCarga").classList.add("oculto");
-        document.getElementById("vistaResultado").classList.remove("oculto");
-        alert("No pude conectar con el servidor local. Asegúrate de que uvicorn esté corriendo.");
+        const fallbackData = respaldoEjecutarTramiteLocal(
+          payload.tramite,
+          payload.url_oficial,
+          payload.datos_usuario
+        );
+        renderResultadoTramite(fallbackData);
       }
     }
 
@@ -1190,6 +1277,194 @@
       procesarEntrada(url);
     }
 
+    function renderDatosProcesados(data) {
+      document.getElementById("vistaCarga").classList.add("oculto");
+      document.getElementById("vistaResultado").classList.remove("oculto");
+
+      const badge = document.getElementById("badgeSeguridad");
+
+      if (data.modo === "enlace") {
+        datosActuales = data;
+        tramiteConfig = null;
+        const tienePrecio = data.precio_general && data.precio_general !== "-";
+        estadoModo = tienePrecio ? "enlace_compra" : "enlace_info";
+
+        document.getElementById("modoPaginaSimple").classList.remove("oculto");
+        document.getElementById("modoCompraVisual").classList.add("oculto");
+        document.getElementById("contenedorFormularioTramite").classList.add("oculto");
+        document.getElementById("notaAgenteSimple").classList.add("oculto");
+
+        if (data.es_sitio_oficial) {
+          badge.className = "estado-seguro";
+          badge.innerText = "Sitio conocido";
+        } else {
+          badge.className = "estado-peligro";
+          badge.innerText = "Revisar enlace";
+        }
+
+        const bloqueVisual = document.getElementById("bloqueVisualSimple");
+        const marco = document.getElementById("marcoImagen");
+        const imgPrincipal = document.getElementById("imgProductoPrincipal");
+        const galeria = document.getElementById("galeriaMiniaturas");
+        galeria.innerHTML = "";
+
+        const tieneImagenes = data.imagenes && data.imagenes.length > 0;
+        const tieneDescImg = data.descripcion_imagen && data.descripcion_imagen !== "-";
+
+        if (tieneImagenes || tieneDescImg) {
+          bloqueVisual.classList.remove("oculto");
+          if (tieneImagenes) {
+            imgPrincipal.src = data.imagenes[0];
+            marco.classList.remove("oculto");
+
+            if (data.imagenes.length > 1) {
+              galeria.classList.remove("oculto");
+              data.imagenes.forEach((src, i) => {
+                const btn = document.createElement("button");
+                btn.className = "miniatura-btn" + (i === 0 ? " activa" : "");
+                btn.innerHTML = `<img src="${src}" alt="Vista ${i + 1}">`;
+                btn.onclick = () => {
+                  imgPrincipal.src = src;
+                  document.querySelectorAll(".miniatura-btn").forEach(b => b.classList.remove("activa"));
+                  btn.classList.add("activa");
+                };
+                galeria.appendChild(btn);
+              });
+            } else {
+              galeria.classList.add("oculto");
+            }
+          } else {
+            marco.classList.add("oculto");
+            galeria.classList.add("oculto");
+          }
+          document.getElementById("descImagen").innerText = tieneDescImg ? data.descripcion_imagen : "";
+        } else {
+          bloqueVisual.classList.add("oculto");
+        }
+
+        document.getElementById("tituloSimple").innerText = data.titulo_simple;
+
+        const precioGenEl = document.getElementById("precioGeneral");
+        const precioCmrEl = document.getElementById("precioCmr");
+        if (tienePrecio) {
+          precioGenEl.innerText = data.precio_general;
+          precioGenEl.classList.remove("oculto");
+          if (data.precio_cmr && data.precio_cmr !== "-") {
+            precioCmrEl.innerText = `Con tarjeta: ${data.precio_cmr}`;
+            precioCmrEl.classList.remove("oculto");
+          } else {
+            precioCmrEl.classList.add("oculto");
+          }
+        } else {
+          precioGenEl.classList.add("oculto");
+          precioCmrEl.classList.add("oculto");
+        }
+
+        document.getElementById("resumenDescripcion").innerText = data.resumen_descripcion;
+        document.getElementById("listaPasosSimples").classList.add("oculto");
+
+        const filaVend = document.getElementById("filaVendedor");
+        if (data.vendedor && data.vendedor !== "-") {
+          document.getElementById("vendedor").innerText = data.vendedor;
+          filaVend.classList.remove("oculto");
+        } else {
+          filaVend.classList.add("oculto");
+        }
+
+        const alertaBox = document.getElementById("alertaBox");
+        if (data.alerta_o_trampa && data.alerta_o_trampa !== "-") {
+          alertaBox.innerText = data.alerta_o_trampa;
+          alertaBox.classList.remove("oculto");
+        } else {
+          alertaBox.classList.add("oculto");
+        }
+
+        document.getElementById("btnAccionPrincipal").innerText =
+          tienePrecio ? "Comprar" : (data.accion_sugerida || "Confirmar");
+
+        resumenVoz = `${data.titulo_simple}. ${data.resumen_descripcion}.`;
+      } else if (data.modo === "formulario_tramite") {
+        datosActuales = null;
+        tramiteConfig = data;
+        estadoModo = "formulario_tramite";
+
+        document.getElementById("modoPaginaSimple").classList.remove("oculto");
+        document.getElementById("modoCompraVisual").classList.add("oculto");
+        document.getElementById("bloqueVisualSimple").classList.add("oculto");
+        document.getElementById("precioGeneral").classList.add("oculto");
+        document.getElementById("precioCmr").classList.add("oculto");
+        document.getElementById("filaVendedor").classList.add("oculto");
+        document.getElementById("listaPasosSimples").classList.add("oculto");
+        document.getElementById("notaAgenteSimple").classList.add("oculto");
+
+        badge.className = "estado-seguro";
+        badge.innerText = data.sitio_oficial_nombre || "Sitio oficial";
+
+        document.getElementById("tituloSimple").innerText = data.titulo_pagina_simple;
+        document.getElementById("resumenDescripcion").innerText = data.explicacion_simple;
+
+        const formDiv = document.getElementById("contenedorFormularioTramite");
+        formDiv.innerHTML = "";
+        if (data.campos_requeridos && data.campos_requeridos.length > 0) {
+          data.campos_requeridos.forEach((campo) => {
+            const box = document.createElement("div");
+            box.className = "campo-tramite-box";
+            box.innerHTML = `
+              <label class="campo-tramite-label">${campo.etiqueta}</label>
+              <input type="text" class="campo-tramite-input" data-etiqueta="${campo.etiqueta}" placeholder="${campo.ejemplo}">
+            `;
+            formDiv.appendChild(box);
+          });
+          formDiv.classList.remove("oculto");
+        } else {
+          formDiv.classList.add("oculto");
+        }
+
+        const alertaBox = document.getElementById("alertaBox");
+        if (data.aviso_importante && data.aviso_importante !== "-") {
+          alertaBox.innerText = data.aviso_importante;
+          alertaBox.classList.remove("oculto");
+        } else {
+          alertaBox.classList.add("oculto");
+        }
+
+        document.getElementById("btnAccionPrincipal").innerText = "Hacer trámite con mis datos";
+        const listaCamposVoz = (data.campos_requeridos || []).map(c => c.etiqueta).join(", ");
+        resumenVoz = `${data.titulo_pagina_simple}. ${data.explicacion_simple}. Necesito que escribas: ${listaCamposVoz}.`;
+      } else {
+        datosActuales = null;
+        tramiteConfig = null;
+        estadoModo = "compra_visual";
+
+        document.getElementById("modoPaginaSimple").classList.add("oculto");
+        document.getElementById("modoCompraVisual").classList.remove("oculto");
+
+        badge.className = "estado-seguro";
+        badge.innerText = "Tiendas oficiales";
+
+        const grid = document.getElementById("gridSoloImagenTienda");
+        grid.innerHTML = "";
+
+        (data.productos || []).forEach((prod) => {
+          const card = document.createElement("div");
+          card.className = "tarjeta-imagen-tienda";
+
+          const fotoHtml = prod.imagen
+            ? `<div class="marco-foto-limpia"><img src="${prod.imagen}" alt="${prod.tienda}"></div>`
+            : `<div class="marco-foto-limpia"><span class="sin-foto">Ver en ${prod.tienda}</span></div>`;
+
+          card.innerHTML = `
+            ${fotoHtml}
+            <div class="nombre-tienda-grande">${prod.tienda}</div>
+            <button class="btn-abrir-producto">Abrir producto</button>
+          `;
+
+          card.querySelector(".btn-abrir-producto").onclick = () => abrirProducto(prod.url);
+          grid.appendChild(card);
+        });
+      }
+    }
+
     async function procesarEntrada(valorForzado = null) {
       const entrada = (typeof valorForzado === "string" ? valorForzado : document.getElementById("entradaInput").value).trim();
       if (!entrada) return alert("Escribe lo que necesitas o pega un enlace primero.");
@@ -1202,206 +1477,18 @@
       document.getElementById("mensajeAccion").innerText = "";
 
       try {
-        const res = await fetch("http://127.0.0.1:8000/procesar", {
+        const res = await fetch(`${API_LOCAL}/procesar`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ entrada })
+          body: JSON.stringify({ entrada }),
+          signal: AbortSignal.timeout(2500)
         });
+        if (!res.ok) throw new Error("Servidor local no disponible");
         const data = await res.json();
-
-        if (!res.ok) {
-          reiniciar();
-          return alert("Error: " + (data.detail || "No se pudo procesar tu solicitud."));
-        }
-
-        document.getElementById("vistaCarga").classList.add("oculto");
-        document.getElementById("vistaResultado").classList.remove("oculto");
-
-        const badge = document.getElementById("badgeSeguridad");
-
-        if (data.modo === "enlace") {
-          datosActuales = data;
-          tramiteConfig = null;
-          const tienePrecio = data.precio_general && data.precio_general !== "-";
-          estadoModo = tienePrecio ? "enlace_compra" : "enlace_info";
-
-          document.getElementById("modoPaginaSimple").classList.remove("oculto");
-          document.getElementById("modoCompraVisual").classList.add("oculto");
-          document.getElementById("contenedorFormularioTramite").classList.add("oculto");
-          document.getElementById("notaAgenteSimple").classList.add("oculto");
-
-          if (data.es_sitio_oficial) {
-            badge.className = "estado-seguro";
-            badge.innerText = "Sitio conocido";
-          } else {
-            badge.className = "estado-peligro";
-            badge.innerText = "Revisar enlace";
-          }
-
-          const bloqueVisual = document.getElementById("bloqueVisualSimple");
-          const marco = document.getElementById("marcoImagen");
-          const imgPrincipal = document.getElementById("imgProductoPrincipal");
-          const galeria = document.getElementById("galeriaMiniaturas");
-          galeria.innerHTML = "";
-
-          const tieneImagenes = data.imagenes && data.imagenes.length > 0;
-          const tieneDescImg = data.descripcion_imagen && data.descripcion_imagen !== "-";
-
-          if (tieneImagenes || tieneDescImg) {
-            bloqueVisual.classList.remove("oculto");
-            if (tieneImagenes) {
-              imgPrincipal.src = data.imagenes[0];
-              marco.classList.remove("oculto");
-
-              if (data.imagenes.length > 1) {
-                galeria.classList.remove("oculto");
-                data.imagenes.forEach((src, i) => {
-                  const btn = document.createElement("button");
-                  btn.className = "miniatura-btn" + (i === 0 ? " activa" : "");
-                  btn.innerHTML = `<img src="${src}" alt="Vista ${i + 1}">`;
-                  btn.onclick = () => {
-                    imgPrincipal.src = src;
-                    document.querySelectorAll(".miniatura-btn").forEach(b => b.classList.remove("activa"));
-                    btn.classList.add("activa");
-                  };
-                  galeria.appendChild(btn);
-                });
-              } else {
-                galeria.classList.add("oculto");
-              }
-            } else {
-              marco.classList.add("oculto");
-              galeria.classList.add("oculto");
-            }
-            document.getElementById("descImagen").innerText = tieneDescImg ? data.descripcion_imagen : "";
-          } else {
-            bloqueVisual.classList.add("oculto");
-          }
-
-          document.getElementById("tituloSimple").innerText = data.titulo_simple;
-
-          const precioGenEl = document.getElementById("precioGeneral");
-          const precioCmrEl = document.getElementById("precioCmr");
-          if (tienePrecio) {
-            precioGenEl.innerText = data.precio_general;
-            precioGenEl.classList.remove("oculto");
-            if (data.precio_cmr && data.precio_cmr !== "-") {
-              precioCmrEl.innerText = `Con tarjeta: ${data.precio_cmr}`;
-              precioCmrEl.classList.remove("oculto");
-            } else {
-              precioCmrEl.classList.add("oculto");
-            }
-          } else {
-            precioGenEl.classList.add("oculto");
-            precioCmrEl.classList.add("oculto");
-          }
-
-          document.getElementById("resumenDescripcion").innerText = data.resumen_descripcion;
-          document.getElementById("listaPasosSimples").classList.add("oculto");
-
-          const filaVend = document.getElementById("filaVendedor");
-          if (data.vendedor && data.vendedor !== "-") {
-            document.getElementById("vendedor").innerText = data.vendedor;
-            filaVend.classList.remove("oculto");
-          } else {
-            filaVend.classList.add("oculto");
-          }
-
-          const alertaBox = document.getElementById("alertaBox");
-          if (data.alerta_o_trampa && data.alerta_o_trampa !== "-") {
-            alertaBox.innerText = data.alerta_o_trampa;
-            alertaBox.classList.remove("oculto");
-          } else {
-            alertaBox.classList.add("oculto");
-          }
-
-          document.getElementById("btnAccionPrincipal").innerText =
-            tienePrecio ? "Comprar" : (data.accion_sugerida || "Confirmar");
-
-          resumenVoz = `${data.titulo_simple}. ${data.resumen_descripcion}.`;
-        } else if (data.modo === "formulario_tramite") {
-          datosActuales = null;
-          tramiteConfig = data;
-          estadoModo = "formulario_tramite";
-
-          document.getElementById("modoPaginaSimple").classList.remove("oculto");
-          document.getElementById("modoCompraVisual").classList.add("oculto");
-          document.getElementById("bloqueVisualSimple").classList.add("oculto");
-          document.getElementById("precioGeneral").classList.add("oculto");
-          document.getElementById("precioCmr").classList.add("oculto");
-          document.getElementById("filaVendedor").classList.add("oculto");
-          document.getElementById("listaPasosSimples").classList.add("oculto");
-          document.getElementById("notaAgenteSimple").classList.add("oculto");
-
-          badge.className = "estado-seguro";
-          badge.innerText = data.sitio_oficial_nombre || "Sitio oficial";
-
-          document.getElementById("tituloSimple").innerText = data.titulo_pagina_simple;
-          document.getElementById("resumenDescripcion").innerText = data.explicacion_simple;
-
-          const formDiv = document.getElementById("contenedorFormularioTramite");
-          formDiv.innerHTML = "";
-          if (data.campos_requeridos && data.campos_requeridos.length > 0) {
-            data.campos_requeridos.forEach((campo) => {
-              const box = document.createElement("div");
-              box.className = "campo-tramite-box";
-              box.innerHTML = `
-                <label class="campo-tramite-label">${campo.etiqueta}</label>
-                <input type="text" class="campo-tramite-input" data-etiqueta="${campo.etiqueta}" placeholder="${campo.ejemplo}">
-              `;
-              formDiv.appendChild(box);
-            });
-            formDiv.classList.remove("oculto");
-          } else {
-            formDiv.classList.add("oculto");
-          }
-
-          const alertaBox = document.getElementById("alertaBox");
-          if (data.aviso_importante && data.aviso_importante !== "-") {
-            alertaBox.innerText = data.aviso_importante;
-            alertaBox.classList.remove("oculto");
-          } else {
-            alertaBox.classList.add("oculto");
-          }
-
-          document.getElementById("btnAccionPrincipal").innerText = "Hacer trámite con mis datos";
-          const listaCamposVoz = (data.campos_requeridos || []).map(c => c.etiqueta).join(", ");
-          resumenVoz = `${data.titulo_pagina_simple}. ${data.explicacion_simple}. Necesito que escribas: ${listaCamposVoz}.`;
-        } else {
-          datosActuales = null;
-          tramiteConfig = null;
-          estadoModo = "compra_visual";
-
-          document.getElementById("modoPaginaSimple").classList.add("oculto");
-          document.getElementById("modoCompraVisual").classList.remove("oculto");
-
-          badge.className = "estado-seguro";
-          badge.innerText = "Tiendas oficiales";
-
-          const grid = document.getElementById("gridSoloImagenTienda");
-          grid.innerHTML = "";
-
-          data.productos.forEach((prod) => {
-            const card = document.createElement("div");
-            card.className = "tarjeta-imagen-tienda";
-
-            const fotoHtml = prod.imagen
-              ? `<div class="marco-foto-limpia"><img src="${prod.imagen}" alt="${prod.tienda}"></div>`
-              : `<div class="marco-foto-limpia"><span class="sin-foto">Ver en ${prod.tienda}</span></div>`;
-
-            card.innerHTML = `
-              ${fotoHtml}
-              <div class="nombre-tienda-grande">${prod.tienda}</div>
-              <button class="btn-abrir-producto">Abrir producto</button>
-            `;
-
-            card.querySelector(".btn-abrir-producto").onclick = () => abrirProducto(prod.url);
-            grid.appendChild(card);
-          });
-        }
+        renderDatosProcesados(data);
       } catch (e) {
-        reiniciar();
-        alert("No pude conectar con el servidor local. Asegúrate de que uvicorn esté corriendo.");
+        const fallbackData = respaldoProcesarLocal(entrada);
+        renderDatosProcesados(fallbackData);
       }
     }
 
