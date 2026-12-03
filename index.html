@@ -981,25 +981,17 @@
       }
     ];
 
-    function crearFotoProductoSvg(titulo, acento) {
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
-        <rect width="400" height="300" fill="#F8F9FA"/>
-        <ellipse cx="200" cy="235" rx="125" ry="18" fill="#E0E0E0"/>
-        <path d="M85 195 C95 155, 145 145, 185 150 L235 120 C250 115, 268 128, 275 148 L315 175 C328 185, 325 212, 305 215 L95 215 C80 215, 78 205, 85 195 Z" fill="#1C1C1C"/>
-        <path d="M85 202 L318 202 L312 218 L92 218 Z" fill="${acento}"/>
-        <line x1="175" y1="148" x2="195" y2="162" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-        <line x1="195" y1="138" x2="215" y2="152" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-        <line x1="215" y1="128" x2="235" y2="142" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-        <text x="200" y="272" font-family="Arial, sans-serif" font-size="18" font-weight="bold" fill="#333333" text-anchor="middle">${titulo}</text>
-      </svg>`;
-      return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
-    }
-
     function respaldoProcesarLocal(entrada) {
       const texto = (entrada || "").trim();
       const esEnlace = texto.toLowerCase().startsWith("http://") ||
                        texto.toLowerCase().startsWith("https://") ||
                        texto.toLowerCase().startsWith("www.");
+
+      const fotosRealesZapatillas = [
+        "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=800&q=80",
+        "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=800&q=80"
+      ];
 
       if (esEnlace) {
         const url = texto.startsWith("http") ? texto : "https://" + texto;
@@ -1016,11 +1008,11 @@
           es_sitio_oficial: esOficial,
           url_original: url,
           imagenes: esTienda ? [
-            crearFotoProductoSvg("Vista lateral · Zapatilla Negra", "#4CAF50"),
-            crearFotoProductoSvg("Suela acolchada antideslizante", "#2E7D32")
+            fotosRealesZapatillas[0],
+            fotosRealesZapatillas[1]
           ] : [],
           descripcion_imagen: esTienda
-            ? "Zapatilla negra liviana con suela acolchada y cierre de cordones"
+            ? "Fotografía real de zapatilla cómoda para caminar"
             : "Vista simplificada del portal",
           titulo_simple: esTienda ? "Zapatillas negras cómodas seleccionadas" : "Resumen simple del enlace",
           precio_general: esTienda ? "$34.990" : "-",
@@ -1042,17 +1034,17 @@
           productos: [
             {
               tienda: "Falabella",
-              imagen: crearFotoProductoSvg("Modelo Urbano · Falabella", "#4CAF50"),
+              imagen: fotosRealesZapatillas[0],
               url: "https://www.falabella.com/falabella-cl"
             },
             {
               tienda: "Ripley",
-              imagen: crearFotoProductoSvg("Modelo Confort · Ripley", "#7B1FA2"),
+              imagen: fotosRealesZapatillas[1],
               url: "https://simple.ripley.cl"
             },
             {
               tienda: "Paris",
-              imagen: crearFotoProductoSvg("Modelo Caminata · Paris", "#0288D1"),
+              imagen: fotosRealesZapatillas[2],
               url: "https://www.paris.cl"
             }
           ]
@@ -1351,202 +1343,4 @@
             if (data.imagenes.length > 1) {
               galeria.classList.remove("oculto");
               data.imagenes.forEach((src, i) => {
-                const btn = document.createElement("button");
-                btn.className = "miniatura-btn" + (i === 0 ? " activa" : "");
-                btn.innerHTML = `<img src="${src}" alt="Vista ${i + 1}">`;
-                btn.onclick = () => {
-                  imgPrincipal.src = src;
-                  document.querySelectorAll(".miniatura-btn").forEach(b => b.classList.remove("activa"));
-                  btn.classList.add("activa");
-                };
-                galeria.appendChild(btn);
-              });
-            } else {
-              galeria.classList.add("oculto");
-            }
-          } else {
-            marco.classList.add("oculto");
-            galeria.classList.add("oculto");
-          }
-          document.getElementById("descImagen").innerText = tieneDescImg ? data.descripcion_imagen : "";
-        } else {
-          bloqueVisual.classList.add("oculto");
-        }
-
-        document.getElementById("tituloSimple").innerText = data.titulo_simple;
-
-        const precioGenEl = document.getElementById("precioGeneral");
-        const precioCmrEl = document.getElementById("precioCmr");
-        if (tienePrecio) {
-          precioGenEl.innerText = data.precio_general;
-          precioGenEl.classList.remove("oculto");
-          if (data.precio_cmr && data.precio_cmr !== "-") {
-            precioCmrEl.innerText = `Con tarjeta: ${data.precio_cmr}`;
-            precioCmrEl.classList.remove("oculto");
-          } else {
-            precioCmrEl.classList.add("oculto");
-          }
-        } else {
-          precioGenEl.classList.add("oculto");
-          precioCmrEl.classList.add("oculto");
-        }
-
-        document.getElementById("resumenDescripcion").innerText = data.resumen_descripcion;
-        document.getElementById("listaPasosSimples").classList.add("oculto");
-
-        const filaVend = document.getElementById("filaVendedor");
-        if (data.vendedor && data.vendedor !== "-") {
-          document.getElementById("vendedor").innerText = data.vendedor;
-          filaVend.classList.remove("oculto");
-        } else {
-          filaVend.classList.add("oculto");
-        }
-
-        const alertaBox = document.getElementById("alertaBox");
-        if (data.alerta_o_trampa && data.alerta_o_trampa !== "-") {
-          alertaBox.innerText = data.alerta_o_trampa;
-          alertaBox.classList.remove("oculto");
-        } else {
-          alertaBox.classList.add("oculto");
-        }
-
-        document.getElementById("btnAccionPrincipal").innerText =
-          tienePrecio ? "Comprar" : (data.accion_sugerida || "Confirmar");
-
-        resumenVoz = `${data.titulo_simple}. ${data.resumen_descripcion}.`;
-      } else if (data.modo === "formulario_tramite") {
-        datosActuales = null;
-        tramiteConfig = data;
-        estadoModo = "formulario_tramite";
-
-        document.getElementById("modoPaginaSimple").classList.remove("oculto");
-        document.getElementById("modoCompraVisual").classList.add("oculto");
-        document.getElementById("bloqueVisualSimple").classList.add("oculto");
-        document.getElementById("precioGeneral").classList.add("oculto");
-        document.getElementById("precioCmr").classList.add("oculto");
-        document.getElementById("filaVendedor").classList.add("oculto");
-        document.getElementById("listaPasosSimples").classList.add("oculto");
-        document.getElementById("notaAgenteSimple").classList.add("oculto");
-
-        badge.className = "estado-seguro";
-        badge.innerText = data.sitio_oficial_nombre || "Sitio oficial";
-
-        document.getElementById("tituloSimple").innerText = data.titulo_pagina_simple;
-        document.getElementById("resumenDescripcion").innerText = data.explicacion_simple;
-
-        const formDiv = document.getElementById("contenedorFormularioTramite");
-        formDiv.innerHTML = "";
-        if (data.campos_requeridos && data.campos_requeridos.length > 0) {
-          data.campos_requeridos.forEach((campo) => {
-            const box = document.createElement("div");
-            box.className = "campo-tramite-box";
-            box.innerHTML = `
-              <label class="campo-tramite-label">${campo.etiqueta}</label>
-              <input type="text" class="campo-tramite-input" data-etiqueta="${campo.etiqueta}" placeholder="${campo.ejemplo}">
-            `;
-            formDiv.appendChild(box);
-          });
-          formDiv.classList.remove("oculto");
-        } else {
-          formDiv.classList.add("oculto");
-        }
-
-        const alertaBox = document.getElementById("alertaBox");
-        if (data.aviso_importante && data.aviso_importante !== "-") {
-          alertaBox.innerText = data.aviso_importante;
-          alertaBox.classList.remove("oculto");
-        } else {
-          alertaBox.classList.add("oculto");
-        }
-
-        document.getElementById("btnAccionPrincipal").innerText = "Hacer trámite con mis datos";
-        const listaCamposVoz = (data.campos_requeridos || []).map(c => c.etiqueta).join(", ");
-        resumenVoz = `${data.titulo_pagina_simple}. ${data.explicacion_simple}. Necesito que escribas: ${listaCamposVoz}.`;
-      } else {
-        datosActuales = null;
-        tramiteConfig = null;
-        estadoModo = "compra_visual";
-
-        document.getElementById("modoPaginaSimple").classList.add("oculto");
-        document.getElementById("modoCompraVisual").classList.remove("oculto");
-
-        badge.className = "estado-seguro";
-        badge.innerText = "Tiendas oficiales";
-
-        const grid = document.getElementById("gridSoloImagenTienda");
-        grid.innerHTML = "";
-
-        (data.productos || []).forEach((prod) => {
-          const card = document.createElement("div");
-          card.className = "tarjeta-imagen-tienda";
-
-          const fotoHtml = prod.imagen
-            ? `<div class="marco-foto-limpia"><img src="${prod.imagen}" alt="${prod.tienda}"></div>`
-            : `<div class="marco-foto-limpia"><span class="sin-foto">Ver en ${prod.tienda}</span></div>`;
-
-          card.innerHTML = `
-            ${fotoHtml}
-            <div class="nombre-tienda-grande">${prod.tienda}</div>
-            <button class="btn-abrir-producto">Abrir producto</button>
-          `;
-
-          card.querySelector(".btn-abrir-producto").onclick = () => abrirProducto(prod.url);
-          grid.appendChild(card);
-        });
-      }
-    }
-
-    async function procesarEntrada(valorForzado = null) {
-      const entrada = (typeof valorForzado === "string" ? valorForzado : document.getElementById("entradaInput").value).trim();
-      if (!entrada) return alert("Escribe lo que necesitas o pega un enlace primero.");
-
-      document.getElementById("topNavInicio").classList.add("oculto");
-      document.getElementById("vistaInicio").classList.add("oculto");
-      document.getElementById("vistaResultado").classList.add("oculto");
-      document.getElementById("vistaCarga").innerText = "Revisando por detrás y ordenando en palabras simples...";
-      document.getElementById("vistaCarga").classList.remove("oculto");
-      document.getElementById("mensajeAccion").innerText = "";
-
-      try {
-        const res = await fetch(`${API_LOCAL}/procesar`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ entrada }),
-          signal: AbortSignal.timeout(2500)
-        });
-        if (!res.ok) throw new Error("Servidor local no disponible");
-        const data = await res.json();
-        renderDatosProcesados(data);
-      } catch (e) {
-        const fallbackData = respaldoProcesarLocal(entrada);
-        renderDatosProcesados(fallbackData);
-      }
-    }
-
-    function leerTodo() {
-      window.speechSynthesis.cancel();
-      const voz = new SpeechSynthesisUtterance(resumenVoz);
-      voz.lang = "es-CL";
-      voz.rate = 0.92;
-      window.speechSynthesis.speak(voz);
-    }
-
-    function pedirAyuda() {
-      document.getElementById("mensajeAccion").innerText =
-        "Resumen preparado para compartir con una persona de confianza.";
-    }
-
-    function reiniciar() {
-      window.speechSynthesis.cancel();
-      datosActuales = null;
-      tramiteConfig = null;
-      estadoModo = "";
-      document.getElementById("entradaInput").value = "";
-      document.getElementById("vistaCarga").classList.add("oculto");
-      document.getElementById("vistaResultado").classList.add("oculto");
-      document.getElementById("topNavInicio").classList.remove("oculto");
-      document.getElementById("vistaInicio").classList.remove("oculto");
-    }
-  </script>
-</body>
-</html>
+                const
